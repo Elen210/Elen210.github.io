@@ -1,0 +1,95 @@
+# 휴대폰 글쓰기 화면(/admin/) 설정. 이 파일은 공개되므로 비밀 값을 적지 않는다.
+# 입력 칸은 src/content.config.ts, 분류는 src/consts.ts와 맞춘다.
+
+backend:
+  name: github
+  repo: Elen210/stand-blog
+  branch: main
+  auth_methods: [token]
+  commit_messages:
+    create: '글 추가: {{slug}}'
+    update: '글 수정: {{slug}}'
+    delete: '글 삭제: {{slug}}'
+    uploadMedia: '사진 추가: {{path}}'
+    deleteMedia: '사진 삭제: {{path}}'
+
+app_title: 스탠드 아래
+site_url: https://elen210.github.io
+logo: { src: /favicon.svg?v=2 }
+
+media_folder: src/assets
+public_folder: /src/assets
+# 사진을 줄이면서 촬영 위치 같은 정보도 지운다.
+media_libraries:
+  all:
+    transformations:
+      raster_image: { format: webp, quality: 85, width: 2048, height: 2048 }
+
+output:
+  omit_empty_optional_fields: true
+
+slug:
+  timezone: local
+
+collections:
+  - name: blog
+    label: 글
+    label_singular: 글
+    folder: src/content/blog
+    # 글에서는 사진을 상대 경로로 적어야 Astro가 처리한다.
+    media_folder: /src/assets
+    public_folder: ../../assets
+    create: true
+    slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}'
+    preview_path: 'blog/{{slug}}/'
+    summary: '{{title}}'
+    sortable_fields:
+      fields: [pubDate, title]
+      default: { field: pubDate, direction: descending }
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - { name: description, label: 한 줄 설명, widget: string }
+      - name: topic
+        label: 분류
+        widget: select
+        options: [프로젝트, 글쓰기, 맛집, 여행, 책, 영화, 전시]
+      - { name: pubDate, label: 날짜, widget: datetime, type: date, default: '{{now}}' }
+      - name: draft
+        label: 임시 글
+        widget: boolean
+        default: false
+        required: false
+        hint: 켜 두면 사이트에 나오지 않습니다.
+      - { name: heroImage, label: 대표 사진, widget: image, required: false, choose_url: false }
+      - name: series
+        label: 시리즈
+        widget: relation
+        collection: series
+        value_field: '{{slug}}'
+        display_fields: [title]
+        required: false
+        condition: { field: topic, in: [프로젝트, 글쓰기] }
+      - name: order
+        label: 몇 편
+        widget: number
+        value_type: int
+        min: 1
+        hint: 시리즈를 골랐을 때만 적습니다.
+        condition: { field: series, empty: false }
+      # photo는 index.html에서 만든 사진 넣기(크기 선택)다.
+      - name: body
+        label: 본문
+        widget: richtext
+        required: false
+        editor_components: [photo, code-block]
+
+  # 시리즈는 PC에서 만든다. 글에서 고를 수 있게 목록만 읽는다.
+  - name: series
+    label: 시리즈
+    folder: src/content/series
+    create: false
+    hide: true
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - { name: description, label: 소개, widget: string }
+      - { name: topic, label: 분류, widget: string }

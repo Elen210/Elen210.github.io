@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="robots" content="noindex,nofollow" />
+		<title>글쓰기 | 스탠드 아래</title>
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+	</head>
+	<body>
+		<!-- 글쓰기 도구. 버전을 고정하고 파일이 바뀌면 실행되지 않게 했다. 버전을 올리면 integrity도 함께 바꾼다. -->
+		<script
+			src="https://unpkg.com/@sveltia/cms@5.26.1/dist/sveltia-cms.js"
+			integrity="sha384-7hfFSCfS/2Qe5QzusSV8Ez7znAchBSTJbBJGc81ttgtzJKbprPZRnuY89o3LsW0p"
+			crossorigin="anonymous"
+		></script>
+		<script>
+			// 본문 사진 넣기. 기본 기능에는 크기 선택이 없어 직접 만들었다.
+			// 크기는 ![설명](주소 "작게")처럼 저장하고, 모양은 src/styles/global.css에서 정한다.
+			CMS.registerEditorComponent({
+				id: 'photo',
+				label: '사진',
+				icon: 'image',
+				trigger: 'button',
+				fields: [
+					{ name: 'src', label: '사진', widget: 'image', choose_url: false },
+					{
+						name: 'size',
+						label: '크기',
+						widget: 'select',
+						options: ['크게', '보통', '작게'],
+						default: '크게',
+					},
+					{ name: 'alt', label: '사진 설명', widget: 'string', required: false },
+				],
+				pattern: /^!\[(?<alt>[^\]\n]*)\]\((?<src>[^)\s]+)(?: "(?<size>[^"\n]*)")?\)$/m,
+				fromBlock: ({ groups }) => ({
+					src: groups.src,
+					size: groups.size || '크게',
+					alt: groups.alt,
+				}),
+				toBlock: ({ src, size, alt }) => {
+					const title = size && size !== '크게' ? ` "${size}"` : '';
+					return `![${(alt || '').replace(/[\[\]\n]/g, ' ')}](${src || ''}${title})`;
+				},
+			});
+		</script>
+	</body>
+</html>
